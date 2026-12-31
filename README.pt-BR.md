@@ -8,7 +8,17 @@ No começo de uma sessão de programação, ele faz uma pergunta: **full ballist
 
 ## Instalar
 
-Você precisa do [Claude Code](https://code.claude.com/docs) e do git. Cole estas linhas em um terminal, uma de cada vez:
+Você precisa do [Claude Code](https://code.claude.com/docs) e do git.
+
+**O jeito fácil: peça ao Claude.** Cole isto no Claude Code:
+
+```text
+Instale o Kit do Leo para mim. Leia https://raw.githubusercontent.com/leovmachado/full-ballistic/main/INSTALL.md e siga os passos.
+```
+
+O Claude diz o que vai instalar, pede o seu sim e faz tudo. Os passos que ele segue estão em [INSTALL.md](INSTALL.md).
+
+**Ou faça você mesmo.** Cole estas linhas em um terminal, uma de cada vez:
 
 ```bash
 claude plugin marketplace add affaan-m/ECC

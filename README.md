@@ -8,7 +8,17 @@ At the start of a coding session it asks one question: **full ballistic or plain
 
 ## Install
 
-You need [Claude Code](https://code.claude.com/docs) and git. Paste these into a terminal, one at a time:
+You need [Claude Code](https://code.claude.com/docs) and git.
+
+**The easy way: ask Claude.** Paste this into Claude Code:
+
+```text
+Install Leo's Kit for me. Read https://raw.githubusercontent.com/leovmachado/full-ballistic/main/INSTALL.md and follow the steps.
+```
+
+Claude tells you what it will install, asks for your yes, and does it. The steps it follows are in [INSTALL.md](INSTALL.md).
+
+**Or do it yourself.** Paste these into a terminal, one at a time:
 
 ```bash
 claude plugin marketplace add affaan-m/ECC
