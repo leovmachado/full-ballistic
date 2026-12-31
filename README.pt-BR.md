@@ -13,7 +13,7 @@ Você precisa do [Claude Code](https://code.claude.com/docs) e do git.
 **O jeito fácil: peça ao Claude.** Cole isto no Claude Code:
 
 ```text
-Instale o Kit do Leo para mim. Leia https://raw.githubusercontent.com/leovmachado/full-ballistic/main/INSTALL.md e siga os passos.
+Abra https://github.com/leovmachado/full-ballistic e instale o Kit do Leo para mim. Siga os passos do INSTALL.md.
 ```
 
 O Claude diz o que vai instalar, pede o seu sim e faz tudo. Os passos que ele segue estão em [INSTALL.md](INSTALL.md).
