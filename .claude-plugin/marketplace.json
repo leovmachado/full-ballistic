@@ -1,0 +1,14 @@
+{
+  "name": "full-ballistic",
+  "owner": { "name": "Leo" },
+  "metadata": { "description": "Leo's Kit: a complete way of working with Claude Code, built on ECC and oh-my-claudecode." },
+  "allowCrossMarketplaceDependenciesOn": ["ecc", "omc", "brag", "claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "full-ballistic",
+      "source": "./plugins/full-ballistic",
+      "description": "Pick full power or plain Claude each session, prototype first, build in small reviewed steps, and keep updates short.",
+      "category": "workflow"
+    }
+  ]
+}
