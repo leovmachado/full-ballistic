@@ -8,7 +8,7 @@ No começo de uma sessão de programação, ele faz uma pergunta: **full ballist
 
 ## Instalar
 
-Você precisa do [Claude Code](https://code.claude.com/docs) e do git.
+Este é um plugin para o Claude Code com sete skills dentro. Você precisa do [Claude Code](https://code.claude.com/docs), do git e do [bun](https://bun.sh). Se você pedir ao Claude para instalar o kit, ele instala o bun para você.
 
 **O jeito fácil: peça ao Claude.** Cole isto no Claude Code:
 
@@ -16,7 +16,7 @@ Você precisa do [Claude Code](https://code.claude.com/docs) e do git.
 Abra https://github.com/leovmachado/full-ballistic e instale o Kit do Leo para mim. Siga os passos do INSTALL.md.
 ```
 
-O Claude diz o que vai instalar, pede o seu sim e faz tudo. Os passos que ele segue estão em [INSTALL.md](INSTALL.md).
+O Claude diz o que vai instalar, pede o seu sim, faz tudo e depois explica como funciona. Os passos que ele segue estão em [INSTALL.md](INSTALL.md).
 
 **Ou faça você mesmo.** Cole estas linhas em um terminal, uma de cada vez:
 
@@ -43,7 +43,7 @@ As cinco primeiras adicionam os catálogos deste kit e dos projetos de que ele p
 | `clean-up` | Libera disco e memória. Mostra uma lista e espera o seu sim antes de apagar | "libere espaço" |
 | `save-tokens` | Regras para usar agentes sem gastar todo o seu plano | "economize tokens" |
 | `deck` | Um PDF com design para proposta, pitch ou plano | "faça um PDF de proposta" |
-| `setup` | Confere a instalação e oferece extras | `/full-ballistic:setup` |
+| `setup` | Confere a instalação, oferece extras e explica como o kit funciona | `/full-ballistic:setup` |
 
 ## Desligar
 

@@ -8,7 +8,7 @@ At the start of a coding session it asks one question: **full ballistic or plain
 
 ## Install
 
-You need [Claude Code](https://code.claude.com/docs) and git.
+This is a plugin for Claude Code with seven skills inside. You need [Claude Code](https://code.claude.com/docs), git and [bun](https://bun.sh). If you ask Claude to install the kit, it adds bun for you.
 
 **The easy way: ask Claude.** Paste this into Claude Code:
 
@@ -16,7 +16,7 @@ You need [Claude Code](https://code.claude.com/docs) and git.
 Open https://github.com/leovmachado/full-ballistic and install Leo's Kit for me. Follow the steps in INSTALL.md.
 ```
 
-Claude tells you what it will install, asks for your yes, and does it. The steps it follows are in [INSTALL.md](INSTALL.md).
+Claude tells you what it will install, asks for your yes, does it, and then explains how everything works. The steps it follows are in [INSTALL.md](INSTALL.md).
 
 **Or do it yourself.** Paste these into a terminal, one at a time:
 
@@ -43,7 +43,7 @@ The first five add the catalogs for this kit and the projects it relies on. The 
 | `clean-up` | Frees disk and memory. Shows you a list and waits for your yes before deleting | "free up space" |
 | `save-tokens` | Rules for using agents without burning through your plan | "save tokens" |
 | `deck` | A designed PDF for a proposal, pitch or plan | "make a proposal PDF" |
-| `setup` | Checks the install and offers extras | `/full-ballistic:setup` |
+| `setup` | Checks the install, offers extras and explains how the kit works | `/full-ballistic:setup` |
 
 ## Turn things off
 
