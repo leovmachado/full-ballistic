@@ -1,6 +1,6 @@
 {
   "name": "full-ballistic",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Pick full power or plain Claude each session, prototype first, build in small reviewed steps, and keep updates short. Installs ECC, oh-my-claudecode, brag and the Vercel plugin from their own sources.",
   "author": { "name": "Leo" },
   "license": "MIT",

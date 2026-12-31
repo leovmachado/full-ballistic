@@ -35,7 +35,7 @@ If one fails, show the user the error and stop. Don't copy files by hand, change
 ## 4. Check
 Run `claude plugin list`. `full-ballistic`, `ecc`, `oh-my-claudecode`, `brag` and `vercel` should all say enabled.
 
-A note that ECC's packages were not installed because of "overrides" is normal, so don't report it as a problem. A note that something "needs bun" means bun was missing: install it, then run the last line of step 3 again.
+A note that ECC's packages were not installed because of "overrides" is normal, so don't report it as a problem. A note that something "needs bun" means bun was missing: install it, then run `claude plugin update oh-my-claudecode@omc` and `claude plugin update vercel@claude-plugins-official`.
 
 ## 5. Finish
 Tell the user, in this order:

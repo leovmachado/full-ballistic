@@ -6,7 +6,7 @@ description: Check that Full Ballistic and the plugins it relies on are installe
 # Set up Full Ballistic
 
 1. Run `claude plugin list`. Check `full-ballistic`, `ecc`, `oh-my-claudecode`, `brag` and `vercel`: installed, enabled, no errors.
-   Also run `bun --version`. oh-my-claudecode and the Vercel plugin need bun. If it is missing, offer to install it from https://bun.sh. A note about ECC and "overrides" is normal.
+   Also run `bun --version`. oh-my-claudecode and the Vercel plugin need bun. If it is missing, offer to install it from https://bun.sh, then run `claude plugin update oh-my-claudecode@omc` and `claude plugin update vercel@claude-plugins-official`. A note about ECC and "overrides" is normal.
 2. For anything missing, show the user these commands, say what each source is, and run them only after a yes:
 
 | Plugin | Add its catalog | Install |
