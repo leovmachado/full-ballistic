@@ -1,0 +1,8 @@
+{
+  "name": "design-queue",
+  "version": "0.1.0",
+  "description": "When you ask for a new screen or a redesign, Claude makes three clickable options and puts them in one queue page, so you pick before anything is built.",
+  "author": { "name": "Leo" },
+  "license": "MIT",
+  "keywords": ["design", "prototype", "ui", "options"]
+}

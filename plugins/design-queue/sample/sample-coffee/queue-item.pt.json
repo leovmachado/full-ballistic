@@ -1,0 +1,14 @@
+{
+  "name": "Pedidos da cafeteria (exemplo)",
+  "youSaid": "faça uma página para pedir café antes de chegar",
+  "recommendation": "A",
+  "why": "A pessoa vê o cardápio inteiro e pede em dois toques, no celular ou no computador.",
+  "device": "phone",
+  "first": "menu",
+  "states": [{ "key": "menu", "label": "Cardápio" }, { "key": "order", "label": "Com pedido" }, { "key": "closed", "label": "Fechado" }],
+  "options": [
+    { "key": "A", "title": "Toque no quadro", "line": "Cada bebida é um quadro grande e colorido. Um toque adiciona, e o pedido fica embaixo." },
+    { "key": "B", "title": "Cardápio de papel", "line": "Um cardápio clássico, em grupos e fácil de ler, com mais e menos ao lado do preço." },
+    { "key": "C", "title": "Uma por vez", "line": "Uma bebida ocupa a tela inteira. Passe de uma para outra como cartas." }
+  ]
+}

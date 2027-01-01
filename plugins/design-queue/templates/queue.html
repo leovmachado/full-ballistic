@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design queue</title>
+<meta name="claude:search" content="A queue of app and website designs waiting for a pick. Each design has clickable A, B and C options on sample data, with desktop and phone sizes, light and dark, and a recommendation.">
+<style>
+:root{color-scheme:light dark;
+--void:light-dark(#F4F5F7,#101216);--deep:light-dark(#FFFFFF,#1A1D23);--text:light-dark(#14161A,#EEF0F4);--muted:light-dark(#565C67,#A3A9B5);
+--line:light-dark(#D9DCE2,#2D323B);--acc:light-dark(#6B34C9,#B79CFF);--on:light-dark(#FFFFFF,#101216);--fill:light-dark(rgba(20,22,26,.06),rgba(238,240,244,.08));
+--blue:light-dark(#0B5CC4,#7DB4FF);--blueSoft:light-dark(#E6F0FD,#16263D);--warn:light-dark(#7A5300,#F0C261);--warnSoft:light-dark(#FBF0D2,#352C12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--void);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+p{margin:0}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--void) 92%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:10px max(3vw,12px)}
+.qt{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 2px 6px}
+.qh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin:0 2px 8px}
+.qh>b{font-size:17px}.qh>span{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.queue button{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--deep);cursor:pointer;text-align:left}
+.queue,.queue .grp{display:flex;flex-direction:column;gap:8px}.queue{gap:16px}.queue h2{margin:0 2px;font-size:13px;font-weight:600;color:var(--muted)}
+.queue .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fill);font-size:13px;font-weight:700;flex:none}
+.queue button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.queue button[aria-pressed=true] .n{background:var(--acc);color:var(--on)}
+.queue button.picked{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:var(--blueSoft);color:var(--blue)}
+.queue button.picked .n{background:var(--blue);color:var(--on)}
+.queue button.picked[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.qsel{display:none;font-size:16px;min-height:44px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--deep);padding:0 12px}
+.why{margin:10px 2px 2px;font-size:14px;color:var(--muted)}.why b{color:var(--text)}
+.rec{display:inline-block;margin-right:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc);color:var(--on);vertical-align:1px}
+.rec.picked{background:var(--blue)}
+.hr{height:1px;background:var(--line);margin:10px 0}
+.sw button{font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--deep);cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.lbl{color:var(--muted);font-size:13px;margin-right:2px}
+.foot{font-size:12px;color:var(--muted);margin:10px 2px 0}
+main{display:block}
+@media(max-width:640px){.queue{display:none}.qsel{display:block}.bar{padding:8px 10px}.why{font-size:13px}}
+@media(min-width:900px) and (not (any-pointer:coarse)),(min-width:1401px){
+html,body{height:100%;overflow:hidden}
+body{display:grid;grid-template-columns:minmax(300px,30%) 1fr}
+.bar{position:static;height:100vh;overflow-y:auto;padding:18px 20px;border-bottom:0;border-right:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+.queue button{width:100%}
+main{height:100vh;overflow-y:auto}
+}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.qtop .qt{margin:0}
+.fsb{font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--deep);cursor:pointer}
+#exitfs{display:none;position:fixed;top:10px;left:10px;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+body.fs{display:block}body.fs .bar{display:none}body.fs #exitfs{display:block}
+#more{display:none}
+@media(max-width:899px),(any-pointer:coarse) and (max-width:1400px){
+#gofs{display:none}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+.bar{position:static;flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+.bar>*{flex:1 1 100%;margin-block:0}
+.queue{display:none}.qsel{display:block;order:-2;flex:1 1 0;width:auto}
+#more{display:block;order:-1;flex:0 0 auto}
+.bar:not(.open)>:not(.qsel,#more){display:none}
+main{flex:1 1 0;min-height:0;overflow-y:auto}
+}
+body.empty .bar{display:block}body.empty .bar>*{display:flex!important}body.empty #gofs{display:none}
+body.fs main{height:100dvh}body.fs .top{padding-left:140px}
+
+/* ---------- the design on the right: title, options, words, Try row, mock ---------- */
+main{background:var(--void)}
+.top{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;background:color-mix(in srgb,var(--void) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;line-height:1.25;margin:0;font-weight:700}
+.sp{flex:1}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:13px;background:var(--fill)}
+.seg button{min-height:38px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--text);box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.18)}
+.words{padding:12px 16px 0;max-width:1100px}
+.words p{margin:0 0 6px}
+.said{font-size:14px;color:var(--muted);border-left:3px solid var(--acc);padding-left:10px}
+.pick{font-size:14px;color:var(--muted)}
+.tryrow{display:flex;gap:10px;align-items:center;padding:8px 16px 0}
+.tryrow>.lbl{flex:none}.tryrow .seg{min-width:0}
+.none{display:grid;place-content:center;height:100%;min-height:50vh;text-align:center;color:var(--muted);padding:24px}.none b{display:block;font-size:20px;color:var(--text);margin-bottom:4px}.tryrow .lbl{font-size:12px;font-weight:700;letter-spacing:1px}
+.mock{position:relative;overflow:hidden;margin:16px auto 28px;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.mock.phone{border-radius:28px}
+.mock iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block}
+@media(max-width:899px),(any-pointer:coarse) and (max-width:1400px){.top{padding:8px 12px}.words{padding:10px 12px 0}.tryrow{display:block;padding:6px 12px 0}.tryrow .lbl{display:block;margin-bottom:4px}
+.seg button{min-height:44px}.tryrow .seg{display:flex;flex-wrap:nowrap;overflow-x:auto}.tryrow .seg button{flex:none}}
+/* iPad: the list becomes the menu at the top, designs get the whole width; a phone design sits beside its words when the iPad is sideways */
+@media(min-width:641px) and (max-width:1400px) and (any-pointer:coarse){
+.bar{padding:8px 16px}.top{padding:8px 16px}.words{padding:12px 16px 0;max-width:none}.tryrow{padding:8px 16px 0}
+.mock{margin:12px auto 16px}
+}
+@media(min-width:900px) and (max-width:1400px) and (any-pointer:coarse){
+main.phone{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:24px}
+main.phone .top{grid-column:1/-1}main.phone .words{grid-column:1;grid-row:2}main.phone .tryrow{grid-column:1;grid-row:3;align-self:start}
+main.phone .mock{grid-column:2;grid-row:2/4;align-self:start;margin:12px 40px 12px 0}
+main.phone .tryrow .seg{flex-wrap:wrap}
+}
+</style></head><body>
+<div class="bar">
+  <div class="qtop"><p class="qt" data-w="title"></p><button class="fsb" id="gofs" type="button" data-l="hideL" data-w="hide"></button></div>
+  <div class="qh"><b id="qcount"></b><span>{{APP}} <span data-w="only"></span></span></div>
+  <div class="queue" id="queue"></div>
+  <select class="qsel" id="qsel" data-l="title"></select>
+  <button class="fsb" id="more" type="button" aria-expanded="false" data-w="details"></button>
+  <p class="why" id="why"></p>
+  <div class="hr"></div>
+  <div class="row"><span class="lbl" data-w="openAs"></span>
+    <div class="row sw" role="group" data-l="size"><button type="button" data-v="desk" data-w="desk"></button><button type="button" data-v="phone" data-w="phone"></button></div>
+    <div class="row sw" role="group" data-l="look"><button type="button" data-t="light" data-w="light"></button><button type="button" data-t="dark" data-w="dark"></button></div>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+<button class="fsb" id="exitfs" type="button" data-l="showL" data-w="show"></button>
+<main>
+  <div class="top"><h1 id="ttl"></h1><div class="seg" id="opts" role="group" data-l="option"></div><span class="sp"></span>
+    <div class="seg" role="group" data-l="size"><button type="button" data-v="desk" data-w="desk"></button><button type="button" data-v="phone" data-w="phone"></button></div>
+    <div class="seg" role="group" data-l="look"><button type="button" data-t="light" data-w="light"></button><button type="button" data-t="dark" data-w="dark"></button></div></div>
+  <div class="words"><p class="said" id="said"></p><p id="what"></p><p class="pick" id="pick"></p></div>
+  <div class="tryrow" id="tryrow"><span class="lbl" data-w="try2"></span><div class="seg" id="tries" role="group" data-l="try"></div></div>
+  <div class="mock" id="mock"><iframe id="view"></iframe></div>
+</main>
+<script>
+{
+/* Not picked yet on top, picked in blue below; a design leaves this page once it is live.
+   status: '' = waiting for a pick, 'redo' = a new version is coming, 'todo' = to test, anything else = the option picked. */
+const Q = {{ITEMS}};
+const W = {{WORDS}};
+const say = (k, v = {}) => W[k].replace(/\{(\w)\}/g, (_, x) => v[x] ?? '');
+document.querySelectorAll('[data-w]').forEach(e => { e.textContent = W[e.dataset.w]; });
+document.querySelectorAll('[data-l]').forEach(e => e.setAttribute('aria-label', W[e.dataset.l]));
+document.title = W.title;
+const SIZE = {desk:[1280, 800], phone:[390, 780]};
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const todo = q => q.status === 'todo';
+const open = q => !q.status || q.status === 'redo';
+const note = q => !q.status || todo(q) ? '' : q.status === 'redo' ? ` (${W.newVersion})` : ` (${W.picked} ${esc(q.status)})`;
+const mark = (q, k) => todo(q) ? '•' : open(q) ? String(Q.slice(0, k + 1).filter(open).length) : '✓';
+const GROUPS = [[W.notPicked, open], [W.toTest, todo], [W.beingBuilt, q => !open(q) && !todo(q)]].map(([n, f]) => [n, Q.map((q, k) => [q, k]).filter(([q]) => f(q))]).filter(([, l]) => l.length);
+const TOUCH = matchMedia('(any-pointer:coarse) and (max-width:1400px)');
+const small = () => innerWidth < 900 || TOUCH.matches;
+const pad = () => TOUCH.matches && innerWidth > 640;   // an iPad, upright or sideways
+const S = {i:Math.max(0, Q.findIndex(open)), o:'', s:'', v:'phone', t:matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'};
+const tries = q => (q.statesBy && q.statesBy[S.o]) || q.states || [];
+const start = q => {
+  S.o = (q.opts.find(o => o.key === q.status[0]) || q.opts.find(o => o.key === q.rec) || q.opts[0]).key;
+  S.v = small() && !pad() ? 'phone' : q.device || 'phone';
+  S.s = (tries(q).find(t => t[0] === q.first) || tries(q)[0] || [''])[0];
+};
+try { const k = Q.findIndex(q => q.id === new URLSearchParams(location.hash.slice(1)).get('d')); if (k >= 0) S.i = k; } catch (e) { /* no hash */ }
+const waiting = Q.filter(q => !q.status).length;
+$('qcount').textContent = waiting ? say('waitingN', {n:waiting}) : W.waiting0;
+$('foot').textContent = say('foot', {x:Q.length ? Q[0].name : W.example});
+$('queue').innerHTML = GROUPS.map(([n, l], g) => `<div class="grp" role="group" aria-labelledby="g${g}"><h2 id="g${g}">${n}</h2>${l.map(([q, k]) => `<button class="${open(q) || todo(q) ? '' : 'picked'}" data-i="${k}"><span class="n">${mark(q, k)}</span>${esc(q.name)}${note(q)}</button>`).join('')}</div>`).join('');
+$('qsel').innerHTML = GROUPS.map(([n, l]) => `<optgroup label="${n}">${l.map(([q, k]) => `<option value="${k}">${mark(q, k)} ${esc(q.name)}${note(q)}</option>`).join('')}</optgroup>`).join('');
+const press = (sel, key, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[key] === val)));
+const url = q => { const o = q.opts.find(x => x.key === S.o); const m = {o:S.o, view:S.v === 'phone' ? 'phone' : 'desktop', theme:S.t, state:encodeURIComponent(S.s)}; return (o.src || q.src).replace(/\{(o|view|theme|state)\}/g, (_, k) => m[k]); };
+function fit(){
+  if (!Q[S.i]) return;
+  const b = $('mock'), f = $('view'), [w, h0] = SIZE[S.v], wide = !small(), m = document.querySelector('main');
+  m.classList.toggle('phone', S.v === 'phone');
+  const availW = m.clientWidth - (wide || pad() ? 32 : 24), availH = m.clientHeight - document.querySelector('.top').offsetHeight - 28;
+  const beside = pad() && innerWidth >= 900 && S.v === 'phone';   // the whole phone shows without scrolling the page
+  const sc = Math.min(1, availW / w, beside ? Math.max(.6, availH / h0) : 1);
+  const h = S.v === 'desk' && wide ? Math.max(h0, Math.round((m.clientHeight - 32) / sc)) : S.v === 'desk' && pad() ? Math.max(600, Math.round(availH / sc)) : h0;
+  Object.assign(f.style, {width:w + 'px', height:h + 'px', transform:`scale(${sc.toFixed(4)})`});
+  Object.assign(b.style, {width:Math.floor(w * sc) + 2 + 'px', height:Math.floor(h * sc) + 2 + 'px'});
+  b.classList.toggle('phone', S.v === 'phone');
+}
+function draw(){
+  const q = Q[S.i];
+  document.documentElement.dataset.theme = S.t;
+  if (!q) { document.querySelector('main').innerHTML = `<div class="none"><p><b>${W.nothing}</b>${W.nothing2}</p></div>`; document.querySelectorAll('.bar>:not(.qtop,.qh)').forEach(x => x.remove()); document.body.classList.add('empty'); return; }
+  press('#queue button', 'i', String(S.i)); $('qsel').value = String(S.i);
+  const o = q.opts.find(x => x.key === S.o), T = tries(q);
+  $('why').innerHTML = `<span class="rec ${open(q) || todo(q) ? '' : 'picked'}">${todo(q) ? W.tagTest : q.status === 'redo' ? W.tagRedo : q.status ? W.tagPicked + esc(q.status) : W.tagRec + esc(q.rec)}</span><b>${esc(q.name)}.</b> ${esc(q.opts.length > 1 ? q.opts.map(x => x.key + ' ' + (x.title || '')).join(', ') + '.' : '')}`;
+  $('ttl').textContent = q.name;
+  $('opts').innerHTML = q.opts.map(x => `<button data-o="${esc(x.key)}">${esc(x.key)}</button>`).join('');
+  $('said').textContent = q.said ? say('said', {x:q.said}) : ''; $('said').hidden = !q.said;
+  $('what').innerHTML = `<b>${esc(o.key)}${o.title ? ' · ' + esc(o.title) + '.' : ''}</b> ${esc(o.line || '')}`;
+  $('pick').textContent = q.why ? (open(q) ? say('myPick', {x:q.rec}) : '') + cap(q.why) : ''; $('pick').hidden = !q.why;
+  $('tries').innerHTML = T.map(([k, l]) => `<button data-s="${esc(k)}">${esc(l)}</button>`).join(''); $('tryrow').hidden = T.length < 2;
+  press('[data-o]', 'o', S.o); press('[data-s]', 's', S.s); press('[data-v]', 'v', S.v); press('[data-t]', 't', S.t);
+  const u = url(q); if ($('view').getAttribute('src') !== u) $('view').src = u;
+  $('view').title = say('optionN', {d:q.name, o:S.o});
+  fit();
+  try { history.replaceState(null, '', '#d=' + q.id); } catch (e) { /* sandboxed */ }
+}
+const go = i => { S.i = i; if (Q[i]) start(Q[i]); draw(); document.querySelector('main').scrollTop = 0; };
+const setMore = on => { document.querySelector('.bar').classList.toggle('open', on); $('more').setAttribute('aria-expanded', String(on)); $('more').textContent = on ? W.close : W.details; };
+const setFs = on => { document.body.classList.toggle('fs', on); (on ? $('exitfs') : $('gofs')).focus(); fit(); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, q = Q[S.i];
+  if (b.id === 'more') { setMore(!document.querySelector('.bar').classList.contains('open')); return; }
+  if (b.id === 'gofs' || b.id === 'exitfs') { setFs(b.id === 'gofs'); return; }
+  if (d.i != null) { setMore(false); go(+d.i); return; }
+  if (d.o) { const at = tries(q).findIndex(t => t[0] === S.s); S.o = d.o; const T = tries(q); if (!T.some(t => t[0] === S.s)) S.s = (T[at] || T[0] || [''])[0]; }
+  else if (d.s) S.s = d.s;
+  else if (d.v) S.v = d.v;
+  else if (d.t) S.t = d.t;
+  else return;
+  draw();
+  const same = d.o ? ['opts', 'o', d.o] : d.s ? ['tries', 's', d.s] : null;      // redrawn buttons: keep the keyboard on the one just pressed
+  if (same) [...$(same[0]).children].find(x => x.dataset[same[1]] === same[2])?.focus({preventScroll:true});
+});
+$('qsel').addEventListener('change', e => { setMore(false); go(+e.target.value); });
+addEventListener('resize', fit);
+go(S.i);
+}
+</script>
+</body></html>

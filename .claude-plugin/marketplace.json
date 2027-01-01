@@ -9,6 +9,12 @@
       "source": "./plugins/full-ballistic",
       "description": "Pick full power or plain Claude each session, prototype first, build in small reviewed steps, and keep updates short.",
       "category": "workflow"
+    },
+    {
+      "name": "design-queue",
+      "source": "./plugins/design-queue",
+      "description": "Ask for a new screen or a redesign and get three clickable options in one queue page. Pick one, then Claude builds it.",
+      "category": "design"
     }
   ]
 }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One at a time</title>
+<style>
+*{box-sizing:border-box;margin:0}button{font:inherit;color:inherit;border:0;cursor:pointer}button:disabled{cursor:default}:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+body{font:17px/1.4 system-ui,sans-serif;color:#1E1410}[data-theme=dark] body{color:#FFF6EC}
+#app{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:20px;background:var(--c)}[data-theme=dark] #app{background:color-mix(in srgb,var(--c) 30%,#15100D)}
+.top{display:flex;justify-content:space-between;font-weight:600}
+.one{display:grid;place-content:center;justify-items:center;text-align:center;gap:6px}.one svg{width:min(56vw,300px)}
+h1{font-size:clamp(40px,9vw,84px);line-height:1;letter-spacing:-.03em}.one p{font-size:18px}
+.row{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;max-width:560px;width:100%;margin:auto}
+.row button,.send{min-height:60px;border-radius:30px;font-weight:700;background:#ffffffb0;color:#1E1410}.row .add{background:#1E1410;color:#fff}[data-theme=dark] .row .add{background:#FFF6EC;color:#1E1410}
+.add:disabled{opacity:.45}.send{display:block;width:100%;max-width:560px;margin:10px auto 0;min-height:52px;background:transparent;color:inherit}.send:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+</style></head><body><main id="app"></main><script src="shared.js"></script><script>
+let at = 0;
+function draw(){
+  const m = MENU[at], app = document.getElementById('app'); app.style.setProperty('--c', m.bg);
+  app.innerHTML = `<div class="top"><span>${GROUPS[m.group]}</span><span>${at + 1} / ${MENU.length}</span></div>
+  <div class="one" aria-live="polite">${cup(m)}<h1>${m.name}</h1><p>${m.note}</p></div>
+  <div><div class="row"><button data-k="prev" data-go="-1" aria-label="${t('Previous drink', 'Bebida anterior')}">←</button>
+    <button class="add" data-k="add" data-add="${m.id}" ${CLOSED ? 'disabled' : ''}>${t('Add', 'Adicionar')}, ${money(m.price)}${order[m.id] ? ' (' + order[m.id] + ')' : ''}</button>
+    <button data-k="next" data-go="1" aria-label="${t('Next drink', 'Próxima bebida')}">→</button></div>
+  <button class="send" data-k="send" data-send="1" ${canOrder() ? '' : 'disabled'}>${orderLabel()}</button></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) at = (at + Number(b.dataset.go) + MENU.length) % MENU.length; });
+draw(); listen(draw);
+</script></body></html>

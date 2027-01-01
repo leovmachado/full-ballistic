@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design queue</title>
+<meta name="claude:search" content="One home for every project's design queue. It opens on the next design waiting for a pick, with its options running live, then lists every project and a searchable list of designs already picked. Each opens that project's queue of clickable A, B and C options on sample data.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&display=swap">
+<style>
+/* Layout: a website home (menu, the next design with its live options, projects, picked designs); a chosen project's queue fills the page under a slim bar with a way back. */
+:root{color-scheme:light dark;
+--void:light-dark(#F4F5F7,#101216);--deep:light-dark(#FFFFFF,#1A1D23);--text:light-dark(#14161A,#EEF0F4);--muted:light-dark(#565C67,#A3A9B5);
+--line:light-dark(#D9DCE2,#2D323B);--acc:light-dark(#6B34C9,#B79CFF);--on:light-dark(#FFFFFF,#101216);
+--hero:light-dark(#5A27B3,#2B1459);--heroIn:light-dark(#47198F,#1E0C42);--heroSoft:light-dark(#E2D5FA,#CFC0EE);--lime:#DDF45B;--page:light-dark(#FFFFFF,#101216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--void);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#open{display:flex;flex-direction:column;height:100dvh}
+#top{flex:none;display:flex;align-items:center;gap:6px;padding:4px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+#top button{flex:none;white-space:nowrap;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:15px;color:var(--muted);font-weight:600}
+#top #back{color:var(--acc)}
+#top [aria-current=true]{color:var(--text);background:var(--deep);box-shadow:inset 0 0 0 1px var(--line)}
+#top .sp{flex:1}
+#frame{flex:1;width:100%;border:0;display:block;background:var(--void)}
+
+.pv{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;background:var(--void)}
+.pv iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.m{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#fff;font-weight:700;font-size:21px;overflow:hidden}
+.m img{display:block;width:48px;height:48px;object-fit:contain}
+.m.s{width:32px;height:32px;border-radius:9px;font-size:15px}.m.s img{width:32px;height:32px}
+/* ---------- the home page ---------- */
+#home{background:var(--page);min-height:100%;overflow-x:clip}
+#home h1,#home h2,#home h3,.brand{font-family:"Schibsted Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;letter-spacing:-.025em;margin:0;text-wrap:balance}
+#home p{margin:0}
+#home a{color:inherit;text-decoration:none}
+.in{max-width:1240px;margin-inline:auto}
+.band{padding-inline:max(4vw,16px)}
+.hero{background:var(--hero);color:#fff;overflow:hidden}
+.hero :focus-visible{outline-color:var(--lime)}
+.site{display:flex;align-items:center;gap:4px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;min-height:44px;margin-right:auto!important}
+.brand svg{width:30px;height:30px}
+.site button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:#fff;font-weight:600}
+.site button:hover{background:var(--heroIn)}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(20px,3vw,44px) clamp(36px,5vw,72px)}
+.first h1{font-size:clamp(36px,4.6vw,60px);line-height:1.02}
+.lead{margin-top:18px!important;color:var(--heroSoft);font-size:18px;line-height:1.5;max-width:34em}
+.lead b{color:#fff}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.go a,.go button{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:12px;border:0;font-weight:700;background:var(--heroIn);color:#fff}
+#home .go a{background:var(--lime);color:#1B1030}
+.go a:hover{filter:brightness(1.06)}
+/* The picture: the next design's own options, running live. */
+.stage:empty{display:none}.first:has(.stage:empty){grid-template-columns:minmax(0,1fr)}
+.stage{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:block;border-radius:14px;background:var(--heroIn);padding:8px 8px 10px;transition:transform .2s ease}
+.opt:first-child:nth-last-child(odd){grid-column:1/-1}
+.opt:hover{transform:translateY(-3px)}
+.opt span{display:flex;align-items:center;gap:9px;padding:9px 4px 0;font-size:15px;font-weight:600;line-height:1.25}
+.opt i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#fff;color:#2B1459;font-style:normal;font-weight:800;font-size:14px}
+.opt.rec i{background:var(--lime)}
+.opt small{margin-left:auto;font-size:13px;color:var(--heroSoft);font-weight:500;white-space:nowrap}
+.pv{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;border-radius:9px;background:var(--void)}
+.pv iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.sec{padding-block:clamp(40px,5vw,72px)}
+.sec:not([hidden])+.sec{padding-top:0}
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin-bottom:22px}
+.head h2{font-size:clamp(28px,3vw,38px);line-height:1.08;margin-right:auto}
+/* more designs that need a look */
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+@media(min-width:760px){.more[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.more a{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 18px;border-radius:16px;background:light-dark(#F1EBFC,#241A3A)}
+.more a:hover{background:light-dark(#E6DBFA,#2E2149)}
+.more .t{flex:1}.more b{display:block;font-size:18px;line-height:1.25}.more small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.tag{flex:none;padding:5px 12px;border-radius:99px;background:var(--acc);color:var(--on);font-size:14px;font-weight:700}
+/* projects */
+#list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+#list a{grid-column:span 2;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:light-dark(#F4F5F7,#1A1D23);transition:transform .2s ease}
+#list[data-n="5"] a:nth-child(-n+2),#list[data-n="4"] a,#list[data-n="2"] a{grid-column:span 3}
+#list a:hover{transform:translateY(-4px)}
+#list .pv{border-radius:0;flex:1 0 auto}
+#list .pv.blank{display:grid;place-items:center;font-size:15px;color:#fff}
+#list .pv.blank .m{transform:scale(1.7)}
+.row{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.row .t{flex:1}#list b{display:block;font-size:20px;line-height:1.2}#list small{font-size:14px;color:var(--muted)}
+.m{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#fff;font-weight:700;font-size:21px;overflow:hidden}
+.m img{display:block;width:48px;height:48px;object-fit:contain}
+.m.s{width:32px;height:32px;border-radius:9px;font-size:15px}.m.s img{width:32px;height:32px}
+/* picked */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#find{flex:1 1 220px;max-width:360px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid light-dark(#8A909C,#6A7180);background:var(--deep);color:var(--text);font:inherit}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+#chips button{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:light-dark(#F1F2F5,#1F232A);font-weight:600;font-size:15px}
+#chips button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#done{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:0 32px;list-style:none;margin:0;padding:0}
+#done a{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 0;border-bottom:1px solid var(--line);height:100%}
+#done a:hover b{color:var(--acc)}
+#done .t{flex:1}#done b{display:block;font-size:16px;line-height:1.3}#done small{display:block;font-size:14px;color:var(--muted)}
+#all{margin-top:22px;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:light-dark(#14161A,#EEF0F4);color:light-dark(#fff,#14161A);font-weight:700}
+.foot{background:var(--hero);color:#fff;padding-block:36px 44px}
+.foot .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.foot a:hover{text-decoration:underline!important}
+.foot :focus-visible{outline-color:var(--lime)}
+@media(max-width:960px){.first{grid-template-columns:minmax(0,1fr)}#list a,#list[data-n] a{grid-column:span 3}#list[data-n="5"] a:first-child,#list[data-n="3"] a:first-child{grid-column:1/-1}}
+@media(max-width:600px){.site button[data-go=picked]{display:none}.site button{padding:0 10px}.opt small{display:none}.opt:not(:first-child) span{font-size:14px}#list{gap:14px}#list a,#list[data-n] a{grid-column:1/-1}.foot .brand{width:100%}}
+@media(prefers-reduced-motion:reduce){.opt,#list a{transition:none}.opt:hover,#list a:hover{transform:none}}
+</style></head><body>
+<div id="home">
+<header class="hero band"><div class="in">
+  <div class="site"><span class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="9" width="17" height="20" rx="4" fill="#A783EA"/><rect x="6" y="5" width="17" height="20" rx="4" fill="#fff"/><rect x="12" y="1" width="17" height="20" rx="4" fill="#DDF45B"/></svg><span data-w="title"></span></span>
+    <nav data-l="sections"><button type="button" data-go="projects" data-w="projects"></button><button type="button" data-go="picked" data-w="pickedNav" id="navpicked"></button></nav></div>
+  <div class="first"><div><h1 id="h" data-w="h0"></h1><p class="lead" id="lead" data-w="lead0"></p><div class="go" id="go"><button type="button" data-go="projects" data-w="seeAll"></button></div></div>
+  <div class="stage" id="stage"></div></div>
+</div></header>
+<main>
+<section class="band sec" id="also" hidden><div class="in"><div class="head"><h2 data-w="also"></h2></div><div class="more" id="more"></div></div></section>
+<section class="band sec" id="projects" tabindex="-1"><div class="in"><div class="head"><h2 data-w="projects"></h2></div><div id="list"></div></div></section>
+<section class="band sec" id="picked" tabindex="-1" hidden><div class="in"><div class="head"><h2 data-w="pickedH"></h2></div>
+  <div class="tools"><input id="find" type="search" data-l="find"><div id="chips" role="group" data-l="project"></div></div>
+  <ul id="done"></ul><p id="none" role="status"></p><button type="button" id="all"></button></div></section>
+</main>
+<footer class="foot band"><div class="in"><span class="brand" data-w="title"></span><span id="flinks" style="display:contents"></span></div></footer>
+</div>
+<div id="open" hidden><nav id="top" data-l="projects"><button id="back" type="button" data-w="back"></button><span class="sp"></span></nav><iframe id="frame" title="Design queue"></iframe></div>
+<script>
+{
+const W = {{WORDS}};
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const say = (k, v = {}) => W[k].replace(/\{(\w)\}/g, (_, x) => v[x] ?? '');
+document.querySelectorAll('[data-w]').forEach(e => { e.textContent = W[e.dataset.w]; });
+document.querySelectorAll('[data-l]').forEach(e => e.setAttribute('aria-label', W[e.dataset.l]));
+$('find').placeholder = W.find;
+document.title = W.title;
+const logo = (p, small) => `<span class="m ${small ? 's' : ''}" style="background:${/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#374151'}" aria-hidden="true">${p.logo ? `<img src="${esc(p.id)}/${esc(p.logo)}" alt="">` : esc([...p.name][0])}</span>`;
+const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const FEW = 12;                                  // picked designs shown before "Show all"
+const SIZE = {desk:[1280, 800], phone:[390, 780]};
+
+/* The home page reads each project's own list, so it is never out of step with it. */
+function read(p, list){
+  const theme = dark() ? 'dark' : 'light';
+  return list.map(q => {
+    const at = {view:q.device === 'phone' ? 'phone' : 'desktop', theme, state:encodeURIComponent(q.first || (q.states[0] || [''])[0])};
+    const opts = q.opts.map(o => ({key:o.key, title:o.title, src:`${p.id}/` + q.src.replace(/\{(o|view|theme|state)\}/g, (_, k) => k === 'o' ? o.key : at[k])}));
+    return {p, id:q.id, name:q.name, status:q.status, rec:q.rec, device:q.device, opts};
+  });
+}
+const waits = q => !q.status;
+const mine = q => !q.status || q.status === 'todo';
+const isPicked = q => !mine(q) && q.status !== 'redo';
+const link = q => `#${q.p.id}--${q.id}`;
+const best = q => q.opts.find(o => o.key === String(q.status)[0]) || q.opts.find(o => o.key === q.rec) || q.opts[0];
+const preview = (o, q) => `<span class="pv" data-src="${esc(o.src)}" data-v="${q.device}" aria-hidden="true"></span>`;
+
+/* Live previews: the real design, shrunk, started only when it is about to be seen. */
+const fit = el => { const f = el.firstElementChild; if (!f) return; const [w, h] = SIZE[el.dataset.v], W = el.clientWidth, phone = el.dataset.v === 'phone', s = phone ? Math.min(1, W * .5 / w) : W / w;
+  Object.assign(f.style, {width:w + 'px', height:h + 'px', transform:`translate(${phone ? (W - w * s) / 2 : 0}px,${phone ? 14 : 0}px) scale(${s})`}); };
+const sizes = new ResizeObserver(es => es.forEach(e => e.target.clientWidth && fit(e.target)));
+const near = new IntersectionObserver(es => es.forEach(e => {
+  const el = e.target, on = el.firstElementChild;
+  if (!e.isIntersecting) { if (on && !$('home').hidden) { sizes.unobserve(el); on.remove(); } return; }   // far away: stop it, so a long page stays light
+  if (on) return;
+  const f = document.createElement('iframe');
+  f.tabIndex = -1; f.inert = true; f.title = W.preview; f.src = el.dataset.src;
+  el.append(f); fit(el); sizes.observe(el);
+}), {rootMargin:'300px'});
+const watch = () => document.querySelectorAll('#home .pv[data-src]').forEach(el => near.observe(el));
+let projects = [], data = [];
+let only = '', all = false;
+function drawProjects(){
+  const live = data.filter(d => !d.gone).sort((a, b) => b.qs.filter(waits).length - a.qs.filter(waits).length || b.qs.length - a.qs.length);
+  $('list').dataset.n = live.length;
+  $('list').innerHTML = live.map(({p, qs, ok}) => {
+    const w = qs.filter(waits).length, k = qs.filter(isPicked).length, t = qs.filter(q => mine(q) && !waits(q)).length;
+    const line = [w && say('cWaiting', {n:w}), t && say('cTest', {n:t}), k && say('cPicked', {n:k})].filter(Boolean).join(', ') || (ok ? W.cNone : W.cOpen);
+    const q = [...qs].sort((a, b) => waits(b) - waits(a)).find(x => x.opts.length);
+    return `<a href="#${p.id}">${q ? preview(best(q), q) : `<span class="pv blank" style="background:light-dark(#E7E9EE,#242830)">${logo(p)}</span>`}<span class="row">${logo(p)}<span class="t"><b>${esc(p.name)}</b><small>${line}</small></span>${w ? `<span class="tag">${w}</span>` : ''}</span></a>`;
+  }).join('');
+  $('flinks').innerHTML = live.map(({p}) => `<a href="#${p.id}">${esc(p.name)}</a>`).join('');
+}
+function drawFirst(){
+  const qs = data.flatMap(d => d.qs), w = qs.filter(waits), top = w.find(q => q.opts.length) || w[0], rest = qs.filter(q => mine(q) && q !== top).sort((a, b) => waits(b) - waits(a));
+  const show = top || qs.find(q => mine(q) && q.opts.length) || qs.find(q => q.opts.length);
+  $('h').textContent = w.length ? say(w.length === 1 ? 'h1' : 'hn', {n:w.length}) : W.waiting0;
+  if (top) {
+    $('lead').innerHTML = esc(W[w.length === 1 ? 'one' : 'next']).replace(/\{(d|p)\}/g, (_, x) => `<b>${esc(x === 'd' ? top.name : top.p.name)}</b>`) + ' ' + esc(say('tryAll', {n:top.opts.length}));
+    $('go').innerHTML = `<a href="${link(top)}">${esc(say('open', {d:top.name}))}</a><button type="button" data-go="projects">${W.seeAll}</button>`;
+  } else $('lead').textContent = W.empty;
+  if (show) $('stage').innerHTML = (top ? [...show.opts].sort((a, b) => (b.key === show.rec) - (a.key === show.rec)).slice(0, 3) : [best(show)]).map(o =>
+    `<a class="opt ${top && o.key === show.rec ? 'rec' : ''}" href="${link(show)}">${preview(o, show)}<span><i>${esc(o.key)}</i>${esc(o.title || show.name)}${top && o.key === show.rec ? `<small>${W.rec}</small>` : ''}</span></a>`).join('');
+  $('also').hidden = !rest.length;
+  $('more').dataset.n = rest.length;
+  $('more').innerHTML = rest.map(q => `<a href="${link(q)}">${logo(q.p)}<span class="t"><b>${esc(q.name)}</b><small>${esc(q.p.name)}${waits(q) ? `, ${say('options', {n:q.opts.length})}` : ''}</small></span><span class="tag">${waits(q) ? W.pick : W.test}</span></a>`).join('');
+}
+function drawPicked(){
+  const every = data.flatMap(d => d.qs).filter(isPicked), ps = projects.filter(p => every.some(q => q.p === p));
+  $('picked').hidden = $('navpicked').hidden = !every.length;
+  $('chips').innerHTML = [{id:'', name:W.all}, ...ps].map(p => `<button type="button" data-f="${p.id}" aria-pressed="${p.id === only}">${esc(p.name)}</button>`).join('');
+  const find = $('find').value.trim().toLowerCase();
+  const hit = every.filter(q => (!only || q.p.id === only) && `${q.name} ${q.p.name}`.toLowerCase().includes(find));
+  $('done').innerHTML = (all ? hit : hit.slice(0, FEW)).map(q => { const o = q.opts.find(x => x.key === q.status[0]);
+    return `<li><a href="${link(q)}">${logo(q.p, true)}<span class="t"><b>${esc(q.name)}</b><small>${esc(q.status)}${o ? ': ' + esc(o.title) : ''}</small></span></a></li>`; }).join('');
+  $('none').textContent = hit.length ? '' : W.none;
+  $('all').hidden = all || hit.length <= FEW; $('all').textContent = say('showAll', {n:hit.length});
+}
+function draw(){ drawFirst(); drawProjects(); drawPicked(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f != null) { only = b.dataset.f; all = false; drawPicked(); document.querySelector('#chips [aria-pressed=true]').focus(); }
+  else if (b.id === 'all') { const n = $('done').children.length; all = true; drawPicked(); $('done').children[n].firstElementChild.focus({preventScroll:true}); }
+});
+$('find').addEventListener('input', () => { all = false; drawPicked(); });
+async function load(){
+  projects = (await (await fetch('projects.json')).json()).filter(p => /^[a-z0-9-]+$/.test(p.id));
+  $('top').insertAdjacentHTML('beforeend', projects.map(p => `<button type="button" data-p="${p.id}">${esc(p.name)}</button>`).join(''));
+  data = projects.map(p => ({p, qs:[]}));
+  show();
+  data = await Promise.all(projects.map(p => fetch(`${p.id}/items.json`).then(async r => {
+    if (r.status === 404) return {p, qs:[], gone:true};          // listed here before its queue is online
+    if (!r.ok) throw new Error(r.status);
+    return {p, qs:read(p, await r.json()), ok:true};
+  }).catch(() => ({p, qs:[]}))));                                 // no list: the card still opens the queue
+  draw(); watch();
+}
+let at = '', y = 0;
+function show(){
+  const [pid, did] = location.hash.slice(1).split('--');
+  const p = projects.find(x => x.id === pid), was = !$('open').hidden;
+  if (p && !$('home').hidden) y = scrollY;
+  $('home').hidden = !!p; $('open').hidden = !p;
+  if (!p) { if (was) scrollTo({top:y, behavior:'instant'}); return; }
+  document.querySelectorAll('#top [data-p]').forEach(b => b.setAttribute('aria-current', String(b.dataset.p === p.id)));
+  document.querySelector('#top [aria-current=true]').scrollIntoView({block:'nearest', inline:'nearest'});
+  const want = p.id + (did ? '--' + did : '');
+  if (did ? want !== at || !was : at.split('--')[0] !== p.id) {
+    const f = $('frame').cloneNode(); f.src = `${p.id}/index.html` + (did ? '#d=' + encodeURIComponent(did) : ''); $('frame').replaceWith(f); at = want;
+  }
+  $('frame').title = `${p.name}: ${W.title}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'back') location.hash = '';
+  else if (d.p) location.hash = d.p;
+  else if (d.go) { const s = $(d.go); s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); s.focus({preventScroll:true}); }
+});
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); location.hash = a.getAttribute('href'); } });
+addEventListener('hashchange', show);
+load().catch(() => { $('lead').textContent = W.empty; });
+}
+</script></body></html>

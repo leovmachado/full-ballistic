@@ -1,0 +1,14 @@
+{
+  "name": "Coffee shop order page (sample)",
+  "youSaid": "make a page where people order coffee before they arrive",
+  "recommendation": "A",
+  "why": "People see the whole menu and can order in two taps, on a phone or a computer.",
+  "device": "phone",
+  "first": "menu",
+  "states": [{ "key": "menu", "label": "Menu" }, { "key": "order", "label": "With an order" }, { "key": "closed", "label": "Closed" }],
+  "options": [
+    { "key": "A", "title": "Tap a tile", "line": "Every drink is a big color tile. One tap adds it, and the order waits at the bottom." },
+    { "key": "B", "title": "Paper menu", "line": "A classic menu, grouped and easy to scan, with plus and minus next to each price." },
+    { "key": "C", "title": "One at a time", "line": "One drink fills the screen. Move through them like flipping cards." }
+  ]
+}

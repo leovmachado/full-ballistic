@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tap a tile</title>
+<style>
+*{box-sizing:border-box;margin:0}button{font:inherit;color:inherit;border:0;cursor:pointer}button:disabled{cursor:default}:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+:root{--bg:#FFF9F2;--ink:#2A1A12;--soft:#6B564A;--bar:#2A1A12;--on:#FFF9F2}
+[data-theme=dark]{--bg:#1B130F;--ink:#FFF3E8;--soft:#C9B3A5;--bar:#FFF3E8;--on:#1B130F}
+body{font:16px/1.35 ui-rounded,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:24px 16px 110px;max-width:1080px;margin:auto}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0 4px 4px}p{color:var(--soft);margin:0 4px 20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+@media(min-width:800px){.tiles{grid-template-columns:repeat(3,1fr)}body{padding-top:48px}h1{font-size:52px}}
+.tile{position:relative;text-align:left;border-radius:24px;padding:16px;min-height:178px;display:flex;flex-direction:column;justify-content:flex-end;color:#2A1A12;transition:transform .12s}
+.tile:active:not(:disabled){transform:scale(.97)}.tile svg{width:78px;margin:-4px 0 auto -6px}.tile b{font-size:18px}.tile:disabled{opacity:.5}
+.n{position:absolute;top:12px;right:12px;background:#2A1A12;color:#fff;min-width:32px;height:32px;border-radius:16px;display:grid;place-items:center;font-weight:700}
+.bar{position:fixed;left:16px;right:16px;bottom:16px;max-width:1048px;margin:auto;height:60px;border-radius:20px;background:var(--bar);color:var(--on);font-weight:700;font-size:17px}
+.bar:disabled{background:light-dark(#E9DDD2,#3A2C25);color:var(--soft)}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style></head><body><main id="app"></main><script src="shared.js"></script><script>
+function draw(){
+  document.getElementById('app').innerHTML = `<h1>${t('What are you having?', 'O que vai querer?')}</h1><p>${CLOSED ? t('We open at 7:00 tomorrow', 'Abrimos amanhã às 7h') : t('Ready in about 8 minutes', 'Pronto em uns 8 minutos')}</p>
+  <div class="tiles">${MENU.map(m => `<button class="tile" data-k="${m.id}" data-add="${m.id}" ${CLOSED ? 'disabled' : ''} style="background:${m.bg}">${cup(m)}<b>${m.name}</b><span>${money(m.price)}</span>${order[m.id] ? `<span class="n" aria-label="${items(order[m.id])}">${order[m.id]}</span>` : ''}</button>`).join('')}</div>
+  <button class="bar" data-k="send" data-send="1" ${canOrder() ? '' : 'disabled'}>${orderLabel()}</button>`;
+}
+draw(); listen(draw);
+</script></body></html>

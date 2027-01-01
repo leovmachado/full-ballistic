@@ -45,6 +45,16 @@ The first five add the catalogs for this kit and the projects it relies on. The 
 | `deck` | A designed PDF for a proposal, pitch or plan | "make a proposal PDF" |
 | `setup` | Checks the install, offers extras and explains how the kit works | `/full-ballistic:setup` |
 
+## Also here: Design Queue
+
+A separate, smaller plugin. Ask for a new screen or a redesign and Claude makes three versions you can click, in one private page. You pick, then it builds. It works alone or next to the kit.
+
+```text
+Open https://github.com/leovmachado/full-ballistic and install the Design Queue plugin for me. Follow the steps in DESIGN-QUEUE.md.
+```
+
+More about it: [plugins/design-queue](plugins/design-queue/README.md).
+
 ## Turn things off
 
 - Stop the question each session: add the line `Full Ballistic default mode: plain` to `~/.claude/CLAUDE.md`.
